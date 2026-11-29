@@ -37,6 +37,12 @@ export const GEMINI_MODEL = process.env.NEXT_PUBLIC_GEMINI_MODEL || "gemini-4-hy
 const ENV_GEMINI_KEY = process.env.NEXT_PUBLIC_GEMINI_API_KEY || "";
 const KEY_STORAGE = "refound.geminiApiKey";
 
+/**
+ * Gemini 프록시(Cloudflare Worker · gemini-proxy/) 주소. 키는 Worker 비밀값에만 있고 브라우저에는 없다.
+ * 배포 사이트는 이 값을 넣어 빌드하면 키 입력 없이 누구나 쓸 수 있다. (기기에 저장된 키가 있으면 그 키가 먼저다)
+ */
+export const GEMINI_PROXY_URL = (process.env.NEXT_PUBLIC_GEMINI_PROXY_URL || "").replace(/\/+$/, "");
+
 export function getDirectKey(): string {
   if (typeof window !== "undefined") {
     try {
@@ -122,12 +128,13 @@ export interface FirebaseStatus {
   missing: string[];
   appCheck: "recaptcha_enterprise" | "debug" | "missing";
   model: string;
-  /** direct: Gemini API 키로 직접 호출 · firebase: Firebase AI Logic 경유 */
-  mode: "direct" | "firebase";
+  /** direct: Gemini API 키로 직접 호출 · proxy: 키를 숨긴 프록시 경유 · firebase: Firebase AI Logic 경유 */
+  mode: "direct" | "proxy" | "firebase";
 }
 
 export function firebaseStatus(): FirebaseStatus {
   if (getDirectKey()) return { configured: true, missing: [], appCheck: "missing", model: GEMINI_MODEL, mode: "direct" };
+  if (GEMINI_PROXY_URL) return { configured: true, missing: [], appCheck: "missing", model: GEMINI_MODEL, mode: "proxy" };
   const required: [string, string | undefined][] = [
     ["NEXT_PUBLIC_FIREBASE_API_KEY", config.apiKey],
     ["NEXT_PUBLIC_FIREBASE_PROJECT_ID", config.projectId],

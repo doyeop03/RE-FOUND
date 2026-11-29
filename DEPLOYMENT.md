@@ -30,3 +30,13 @@ out은 정적 파일 서버로 확인하며 next start를 사용하지 않습니
 AI 스캔은 Firebase AI Logic(Gemini), 상품 DB · 스캔 저장은 Supabase를 브라우저에서 직접 호출합니다. 설정 방법은 SETUP-AI-SCAN.md 참고.
 스캔 결과 상세는 정적 페이지 /archive/scan/?session=<id> 하나로 렌더링하며, 기록은 촬영한 기기의 IndexedDB에 저장됩니다.
 .env*, node_modules, .next, out은 Git 업로드에서 제외됩니다.
+
+## Gemini 키 숨기기 (프록시)
+
+배포 사이트는 Gemini 키를 브라우저에 두지 않고 Cloudflare Worker(gemini-proxy/)를 거쳐 호출합니다.
+키는 Worker 비밀값(GEMINI_API_KEY)에만 있으며, 방문자는 키 입력 없이 스캔할 수 있습니다.
+
+- 주소: https://refound-gemini-proxy.doyeop0130.workers.dev → 저장소 Variables 의 NEXT_PUBLIC_GEMINI_PROXY_URL
+- 허용 사이트 · 모델 · IP당 분당 호출 수: gemini-proxy/wrangler.toml 의 [vars]
+- Worker 수정 후 배포: `cd gemini-proxy; npx wrangler deploy`
+- 키 교체: `cd gemini-proxy; npx wrangler secret put GEMINI_API_KEY`

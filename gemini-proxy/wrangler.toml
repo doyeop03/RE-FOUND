@@ -1,0 +1,12 @@
+name = "refound-gemini-proxy"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# 비밀값은 여기 쓰지 않는다 → npx wrangler secret put GEMINI_API_KEY
+[vars]
+# 요청을 받을 사이트 주소 (쉼표로 구분, 끝 / 없이)
+ALLOWED_ORIGINS = "https://doyeop03.github.io,http://localhost:3000,https://localhost:3000,https://172.30.1.42:3000"
+# 부를 수 있는 모델 (기본 모델 + 혼잡할 때 쓰는 대체 모델)
+ALLOWED_MODELS = "gemini-4-hydrogen,gemini-3.5-flash"
+# IP 당 분당 호출 수 상한 (스캔 1회 ≈ 사진 수 + 3회)
+PER_MINUTE_LIMIT = "40"

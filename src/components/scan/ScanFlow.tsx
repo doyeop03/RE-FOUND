@@ -693,7 +693,7 @@ export function ScanFlow() {
             <div className="flex items-start gap-3 py-3">
               <Sparkles size={18} className={fb.configured ? "text-ink" : "text-faint"} />
               <div className="min-w-0 flex-1 text-[13px]">
-                <p className="font-bold">AI 분석 · {fb.mode === "direct" ? "Gemini API 키" : "Firebase AI Logic"} ({fb.model})</p>
+                <p className="font-bold">AI 분석 · {fb.mode === "direct" ? "Gemini API 키" : fb.mode === "proxy" ? "Gemini" : "Firebase AI Logic"} ({fb.model})</p>
                 <p className="text-sub">
                   {fbState === null
                     ? "확인 중…"
@@ -701,7 +701,9 @@ export function ScanFlow() {
                       ? keySaved
                         ? "연결됨 · 이 기기에 저장된 키로 Gemini 를 호출합니다"
                         : "연결됨 · .env.local 의 키로 Gemini 를 호출합니다"
-                      : fb.configured
+                      : fb.mode === "proxy"
+                        ? "연결됨 · 키 입력 없이 바로 쓸 수 있습니다"
+                        : fb.configured
                         ? `연결됨 · App Check ${fb.appCheck === "debug" ? "디버그 토큰(로컬 개발)" : "reCAPTCHA Enterprise"}`
                         : "Gemini API 키를 입력하면 바로 쓸 수 있습니다"}
                 </p>
@@ -786,7 +788,7 @@ export function ScanFlow() {
               <span>
                 <b>(필수) AI 분석을 위한 사진 전송</b>
                 <br />
-                촬영한 사진을 분석을 위해 Google Firebase AI Logic(Gemini)으로 전송합니다. 옷 외에 얼굴 · 개인정보가 찍히지 않게 해 주세요.
+                촬영한 사진을 분석을 위해 {fb.mode === "firebase" ? "Google Firebase AI Logic(Gemini)" : "Google Gemini"}으로 전송합니다. 옷 외에 얼굴 · 개인정보가 찍히지 않게 해 주세요.
               </span>
             </label>
             <label className={cx("flex items-start gap-3 bg-paper p-4 text-[13px] leading-relaxed", dbReady ? "cursor-pointer" : "opacity-60")}>

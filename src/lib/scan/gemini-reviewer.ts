@@ -2,7 +2,7 @@
 
 import { getGenerativeModel, type ObjectSchema, type Part } from "firebase/ai";
 import type { z } from "zod";
-import { GEMINI_MODEL, getAIService, getDirectKey } from "@/lib/firebase/client";
+import { GEMINI_MODEL, GEMINI_PROXY_URL, getAIService, getDirectKey } from "@/lib/firebase/client";
 import { ERROR_MESSAGE, ScanError, toScanError } from "./errors";
 import { compareSchema, curationSchema, descriptionSchema, garmentAnalysisSchema, shotReviewSchema, storySchema } from "./gemini-schemas";
 import { blobToBase64 } from "./image";
@@ -61,10 +61,15 @@ async function generateDirect(schema: ObjectSchema, parts: (string | Part)[], ti
     contents: [{ role: "user", parts: restParts }],
     generationConfig: { responseMimeType: "application/json", responseSchema: toRestSchema(JSON.parse(JSON.stringify(schema))), temperature },
   });
+  // 기기에 키가 있으면 Google 로 바로, 없으면 키를 숨긴 프록시로 보낸다 (프록시가 키를 붙인다)
+  const key = getDirectKey();
+  const base = key ? "https://generativelanguage.googleapis.com/v1beta" : GEMINI_PROXY_URL;
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (key) headers["x-goog-api-key"] = key;
   const post = (model: string) =>
-    fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    fetch(`${base}/models/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": getDirectKey() },
+      headers,
       signal: signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal,
       body: requestBody,
     });
@@ -107,7 +112,7 @@ async function callStructured<T>(
   signal?: AbortSignal,
   temperature = 0.1,
 ): Promise<T> {
-  const generate: () => Promise<string> = getDirectKey()
+  const generate: () => Promise<string> = getDirectKey() || GEMINI_PROXY_URL
     ? () => generateDirect(schema, parts, timeout, signal, temperature)
     : (() => {
         const model = getGenerativeModel(

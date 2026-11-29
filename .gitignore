@@ -44,3 +44,5 @@ next-env.d.ts
 !.env.example
 
 certificates
+# Cloudflare wrangler 로컬 캐시
+.wrangler/
