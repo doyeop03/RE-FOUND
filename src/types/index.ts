@@ -199,6 +199,8 @@ export interface CertificateData {
   garment?: GarmentSpec;
   /** 실제 레코드의 대표 사진 (권한 확인된 사진만) */
   photoUrl?: string | null;
+  /** 배경을 지운 제품 사진(누끼) — 잘라 내지 않고 여백을 두어 가운데에 놓는다 */
+  photoCutout?: boolean;
   detailHref: string;
   /** 데모 데이터 여부 */
   isDemo: boolean;

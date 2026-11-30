@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useQueryString } from "@/lib/use-query";
 import {
@@ -13,9 +14,9 @@ import {
   Tag,
   Trash2,
 } from "lucide-react";
-import { GarmentImage } from "@/components/garment/GarmentImage";
 import { ProductCard } from "@/components/product/ProductCard";
 import { buttonLinkClass } from "@/components/ui/primitives";
+import { productPhoto } from "@/data/product-photos";
 import { cx, dateLabel, seasonLabel, won } from "@/lib/format";
 import { productHref } from "@/lib/product-links";
 import { acceptedImages } from "@/lib/scan/flow";
@@ -118,8 +119,8 @@ function MyArchiveInner({ products, search }: { products: Product[]; search: str
 
   const byId = (id: string) => products.find((p) => p.id === id) ?? scanOf(id)?.product;
   const hrefOf = (id: string) => productHref(id);
-  /** 카드 이미지 — 스캔한 옷은 내가 찍은 사진, 데모 상품은 일러스트 */
-  const thumb = (product: Product, className: string) => {
+  /** 카드 이미지 — 스캔한 옷은 내가 찍은 사진, 데모 상품은 상품 사진 */
+  const thumb = (product: Product, sizes: string) => {
     const scan = scanOf(product.id);
     if (scan) {
       return scan.photo ? (
@@ -127,7 +128,17 @@ function MyArchiveInner({ products, search }: { products: Product[]; search: str
         <img src={scan.photo} alt={`${product.nameKo} 앞면`} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]" />
       ) : null;
     }
-    return <GarmentImage spec={product.garment} label={product.nameKo} className={className} />;
+    return (
+      <span className="relative block h-full w-full">
+        <Image
+          src={productPhoto(product.id)}
+          alt={product.nameKo}
+          fill
+          sizes={sizes}
+          className="object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+        />
+      </span>
+    );
   };
   const collectedIds = new Set(closet.map((e) => e.productId));
   const collected = [...products, ...scans.map((x) => x.product)].filter((p) => collectedIds.has(p.id));
@@ -163,7 +174,7 @@ function MyArchiveInner({ products, search }: { products: Product[]; search: str
             </span>
           </div>
           <div className="relative aspect-square overflow-hidden bg-paper">
-            {thumb(product, "h-full w-full p-[8%] transition-transform duration-300 group-hover:scale-[1.04]")}
+            {thumb(product, "(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw")}
             <span className="absolute left-2 top-3 inline-flex h-[22px] min-w-[45%] items-center bg-ink px-1.5 text-[10px] font-bold text-white">
               {product.archiveType.label}
             </span>
@@ -300,7 +311,7 @@ function MyArchiveInner({ products, search }: { products: Product[]; search: str
           (liked.length ? (
             <div className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-4 md:gap-x-5">
               {liked.map((p) => (
-                <ProductCard key={p.id} product={p} />
+                <ProductCard key={p.id} product={p} photo />
               ))}
             </div>
           ) : (
@@ -322,7 +333,7 @@ function MyArchiveInner({ products, search }: { products: Product[]; search: str
                     <p className="mt-0.5 text-[14px] font-bold">{a.message}</p>
                     {product && (
                       <Link href={hrefOf(product.id)} className="mt-2 flex items-center gap-3 border border-line p-2 hover:border-ink">
-                        <span className="h-12 w-10 shrink-0 overflow-hidden bg-paper">{thumb(product, "h-full w-full p-0.5")}</span>
+                        <span className="h-12 w-10 shrink-0 overflow-hidden bg-paper">{thumb(product, "40px")}</span>
                         <span className="min-w-0">
                           <span className="block truncate text-[13px] font-bold">{product.name}</span>
                           <span className="block text-[11px] text-sub">{seasonLabel(product.season)}</span>

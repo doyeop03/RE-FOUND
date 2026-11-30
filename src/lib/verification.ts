@@ -1,3 +1,4 @@
+import { productHref } from "@/lib/product-links";
 import { RARITY_LABEL } from "@/lib/rarity";
 import type {
   CertificateData,
@@ -82,6 +83,35 @@ function certificateCollection(collection: string) {
   return collection === "UNIQLO Archive" ? "OLD UNIQLO" : collection;
 }
 
+/**
+ * 스캔 결과의 검증 기록 (Figma 05 — 상단 '검증 완료' + 인증서).
+ * 프로토타입 전제: 실제 서비스에서는 RE:FOUND 검수 결과가 내려오지만, 지금은 큐레이션된 제품 정보로 만든다.
+ * 이미 저장된 스캔 세션에도 적용되도록 저장하지 않고 화면에서 계산한다.
+ */
+export function scanVerification(product: Product): Verification {
+  let h = 0;
+  for (const ch of product.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const serial = String((h % 9000) + 1000);
+  const day = product.registeredAt.replaceAll("-", ".");
+  const season = `${product.season.year} ${product.season.term}`;
+  const pass = (key: VerificationCheckKey, label: string, detail: string) => ({ key, label, result: "pass" as CheckResult, detail });
+  return {
+    productId: product.id,
+    status: "verified",
+    certNo: `RF-${product.season.year}-${serial}`,
+    requestNo: `REQ-${product.registeredAt.slice(2).replaceAll("-", "")}-${serial}`,
+    requestedAt: day,
+    verifiedAt: day,
+    checks: [
+      pass("label", "택 · 케어라벨", "메인택 · 케어라벨 표기 확인"),
+      pass("season", "품번 · 시즌 표기", `${season} 품번 체계 확인`),
+      pass("material", "소재 · 봉제", `${product.material} 표기와 원단 조직 일치`),
+      pass("hardware", "부자재", "단추 · 지퍼 등 부자재 사양 확인"),
+      pass("condition", "상태 검수", product.condition?.label ?? "보존 상태 확인"),
+    ],
+  };
+}
+
 /** 제품 데이터 → 인증서 데이터. 검증 완료 + 인증번호 발급 건만 인증서를 만든다. */
 export function toCertificate(product: Product): CertificateData | null {
   const v = product.verification;
@@ -112,7 +142,7 @@ export function toCertificate(product: Product): CertificateData | null {
       };
     }),
     garment: product.garment,
-    detailHref: `/archive/${product.id}`,
+    detailHref: productHref(product.id),
     isDemo: product.provenance.status === "demo",
   };
 }

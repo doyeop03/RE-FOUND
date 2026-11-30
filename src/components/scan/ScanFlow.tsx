@@ -68,6 +68,8 @@ type Notice = { kind: "saved"; stepId: string } | { kind: "detected"; stepId: st
 const SAVED_MS = 1800;
 /** 시연 모드 — 다음 사진을 넣기 전 잠깐 기다린다 (촬영 화면이 보이도록) */
 const DEMO_DELAY_MS = 900;
+/** '시연 사진으로 진행' 버튼 노출 — 지금은 숨김. 기능(startDemo · 시연 모드)은 그대로 두었으니 true 로 바꾸면 다시 보인다 */
+const SHOW_DEMO_BUTTON = false;
 const DAMAGE_WORDS = /손상|구멍|찢|마모|해짐|얼룩|오염|변색|보풀|올 ?풀|뜯/;
 
 /** 한국어 조사 — 마지막 글자에 받침이 있으면 a, 없으면 b ('으로/로'는 ㄹ 받침이면 '로') */
@@ -939,7 +941,7 @@ export function ScanFlow() {
                   <Images size={14} /> 시연 모드 · 준비된 실제 옷 사진으로 진행 중
                 </p>
               ) : (
-                <button
+                SHOW_DEMO_BUTTON && <button
                   type="button"
                   onClick={startDemo}
                   className="flex h-11 items-center justify-center gap-1.5 border border-ink bg-white text-[14px] font-bold transition-colors hover:bg-paper"

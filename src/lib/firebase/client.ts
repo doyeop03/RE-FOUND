@@ -27,7 +27,9 @@ const RECAPTCHA_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY;
 const DEBUG_APPCHECK = process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_APPCHECK_DEBUG === "true";
 
 /** 이미지 입력을 지원하는 현재 안정 버전 모델. 바꾸려면 NEXT_PUBLIC_GEMINI_MODEL 을 설정한다. */
-export const GEMINI_MODEL = process.env.NEXT_PUBLIC_GEMINI_MODEL || "gemini-4-hydrogen";
+// 2026-12-01 실측(데모 사진 4장 · 사진 확인 → 종합 분석 → 큐레이션): flash-lite 약 13초, 2.5-flash 약 51초.
+// gemini-4-hydrogen 은 혼잡(503)이 잦고 성공해도 20초~2분이 걸려 기본값에서 뺐다.
+export const GEMINI_MODEL = process.env.NEXT_PUBLIC_GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 /**
  * Gemini API 키 직접 호출 모드 (Firebase · App Check 불필요). 키 출처는 두 가지:

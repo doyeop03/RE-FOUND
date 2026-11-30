@@ -34,14 +34,14 @@ describe("Gemini 직접 호출 · 대체 모델", () => {
     expect((init.headers as Record<string, string>)["x-goog-api-key"]).toBe("test-key-0123456789abcdefghij");
   });
 
-  it("기본 모델이 503이면 gemini-3.5-flash 로 다시 보내고, 잠시 동안은 바로 대체 모델을 쓴다", async () => {
+  it("기본 모델이 503이면 gemini-2.5-flash 로 다시 보내고, 잠시 동안은 바로 대체 모델을 쓴다", async () => {
     const fetchMock = vi.fn(async (url: string) => (url.includes("gemini-primary") ? fail(503, "high demand") : ok(LINES)));
     vi.stubGlobal("fetch", fetchMock);
     await reviewer.writeDescription({}, {});
-    expect(fetchMock.mock.calls.map(modelOf)).toEqual(["gemini-primary", "gemini-3.5-flash"]);
+    expect(fetchMock.mock.calls.map(modelOf)).toEqual(["gemini-primary", "gemini-2.5-flash"]);
 
     await reviewer.writeDescription({}, {});
-    expect(fetchMock.mock.calls.map(modelOf)).toEqual(["gemini-primary", "gemini-3.5-flash", "gemini-3.5-flash"]);
+    expect(fetchMock.mock.calls.map(modelOf)).toEqual(["gemini-primary", "gemini-2.5-flash", "gemini-2.5-flash"]);
   });
 
   it("키가 틀리면 대체 모델로 넘어가지 않고 키 오류를 알린다", async () => {

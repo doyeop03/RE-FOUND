@@ -6,9 +6,10 @@ import conditionImg from "@/assets/verification/condition.svg";
 import fabricSewingImg from "@/assets/verification/fabric-sewing.svg";
 import hardwareImg from "@/assets/verification/hardware.svg";
 import tagLabelImg from "@/assets/verification/tag-label.svg";
-import { GarmentImage } from "@/components/garment/GarmentImage";
 import { ProductCard } from "@/components/product/ProductCard";
 import { SectionHeader, buttonLinkClass } from "@/components/ui/primitives";
+import { productPhoto } from "@/data/product-photos";
+import heroJacketImg from "@/assets/products/italian-cotton-jacket-hero.jpg";
 import { CATEGORY_LABEL, seasonLabel } from "@/lib/format";
 import { getProducts } from "@/services/archive";
 import type { Category } from "@/types";
@@ -33,7 +34,8 @@ const CLUES: { no: string; title: string; body: [string, string]; img: StaticIma
 export default async function HomePage() {
   const products = await getProducts();
 
-  const hero = products[0];
+  /** 히어로 — 사진이 가장 깔끔한 이탈리안 코튼 재킷 */
+  const hero = products.find((p) => p.id === "plusj-09-coat") ?? products[0];
   const weekly = products.filter((p) => p.foundThisWeek);
   const recent = [...products]
     .sort((a, b) => b.registeredAt.localeCompare(a.registeredAt))
@@ -81,12 +83,15 @@ export default async function HomePage() {
                 aria-hidden
                 className="display pointer-events-none absolute -right-2 top-4 select-none text-[150px] leading-none text-white md:text-[240px]"
               >
-                &apos;98
+                &apos;{String(hero.season.year).slice(2)}
               </span>
-              <GarmentImage
-                spec={hero.garment}
-                label={hero.nameKo}
-                className="relative h-full w-full p-6 transition-transform duration-500 group-hover:scale-[1.03] md:p-12"
+              <Image
+                src={hero.id === "plusj-09-coat" ? heroJacketImg : productPhoto(hero.id)}
+                alt={hero.nameKo}
+                fill
+                priority
+                sizes="(min-width: 768px) 50vw, 100vw"
+                className="object-contain p-6 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.03] md:p-12"
               />
               <div className="absolute bottom-4 left-5 flex items-end gap-3 md:bottom-10 md:left-0">
                 <div className="border-l-[3px] border-brand bg-white px-3 py-2">
@@ -153,6 +158,7 @@ export default async function HomePage() {
               product={p}
               rank={i + 1}
               badge="type"
+              photo
               className="w-[44vw] max-w-[190px] shrink-0 md:w-auto md:max-w-none"
             />
           ))}
@@ -196,7 +202,7 @@ export default async function HomePage() {
         <SectionHeader eyebrow="New In" title="최근 등록된 빈티지 아이템" href="/explore" />
         <div className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-4 md:gap-x-5 md:gap-y-14">
           {recent.map((p) => (
-            <ProductCard key={p.id} product={p} badge="type" />
+            <ProductCard key={p.id} product={p} badge="type" photo />
           ))}
         </div>
       </section>

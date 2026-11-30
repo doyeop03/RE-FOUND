@@ -33,3 +33,14 @@ export const PRODUCT_PHOTOS: Record<string, StaticImageData> = {
   "selvedge-10-jeans": ucwDenimPants,
   "ut-03-graphic": ukiyoeTee,
 };
+
+const ALL_PHOTOS = Object.values(PRODUCT_PHOTOS);
+
+/** 상품 사진 — 전용 사진이 없으면 id 로 정해지는 다른 사진을 빌려 쓴다 (중복 허용) */
+export function productPhoto(id: string): StaticImageData {
+  const own = PRODUCT_PHOTOS[id];
+  if (own) return own;
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return ALL_PHOTOS[h % ALL_PHOTOS.length];
+}

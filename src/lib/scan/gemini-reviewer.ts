@@ -40,7 +40,7 @@ function toRestSchema(node: unknown): unknown {
 }
 
 /** 기본 모델이 혼잡(503) · 한도 초과(429) · 서버 오류(500)일 때 대신 쓰는 모델 (같은 키로 이미지 + 응답 스키마 동작 확인) */
-const FALLBACK_MODEL = "gemini-3.5-flash";
+const FALLBACK_MODEL = "gemini-2.5-flash";
 /** 기본 모델이 혼잡하면 이 시각까지는 바로 대체 모델로 보낸다 — 사진마다 혼잡한 모델을 먼저 두드리지 않도록 */
 const PRIMARY_COOLDOWN_MS = 3 * 60_000;
 let primaryBusyUntil = 0;

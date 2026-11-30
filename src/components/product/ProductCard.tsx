@@ -3,7 +3,7 @@ import Link from "next/link";
 import { GarmentImage } from "@/components/garment/GarmentImage";
 import { RarityBadge } from "@/components/ui/primitives";
 import { VerificationBadge } from "@/components/verification/VerificationBadge";
-import { PRODUCT_PHOTOS } from "@/data/product-photos";
+import { productPhoto } from "@/data/product-photos";
 import { cx, priceRange, seasonLabel, won } from "@/lib/format";
 import type { Listing, Product } from "@/types";
 import { productHref } from "@/lib/product-links";
@@ -25,7 +25,7 @@ interface Props {
 }
 
 export function ProductCard({ product, rank, className, invert, badge = "rarity", listing, plain, photo }: Props) {
-  const picture = photo ? PRODUCT_PHOTOS[product.id] : undefined;
+  const picture = photo ? productPhoto(product.id) : undefined;
   const onSale = listing?.status === "on_sale";
   const soldOut = listing?.status === "sold_out";
   return (

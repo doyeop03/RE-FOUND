@@ -167,7 +167,7 @@ export function CertificateBack({
       <div className="relative mt-[1em] min-h-0 flex-1 bg-paper">
         {c.photoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- 사용자 촬영 사진 또는 권한 확인된 사진
-          <img src={c.photoUrl} alt={c.productNameKo} className="absolute inset-0 h-full w-full object-cover" />
+          <img src={c.photoUrl} alt={c.productNameKo} className={c.photoCutout ? "absolute inset-0 h-full w-full object-contain p-[6%]" : "absolute inset-0 h-full w-full object-cover"} />
         ) : c.garment ? (
           <GarmentImage spec={c.garment} label={c.productNameKo} className="absolute inset-0 h-full w-full p-[3%]" />
         ) : (

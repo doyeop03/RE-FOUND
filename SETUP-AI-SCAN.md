@@ -23,7 +23,7 @@ GitHub Pages 정적 배포 구조는 그대로입니다. 서버를 새로 두지
    3. 같은 사이트 키를 `NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY` 에 넣습니다.
    4. **App Check → APIs → Firebase AI Logic → Enforced** 로 바꿉니다.
       코드는 `useLimitedUseAppCheckTokens: true` 를 쓰므로 **Replay protection** 도 먼저 *Monitoring only* 로 켜 두었다가 문제가 없으면 *Enforced* 로 바꿉니다.
-5. 모델: 기본값 `gemini-4-hydrogen` (2026-11-20 기준 Firebase AI Logic 모델 목록의 이미지 입력 지원 안정 버전, 결제 없이 사용 가능).
+5. 모델: 기본값 `gemini-3.5-flash-lite` (2026-12-01 실측 기준 가장 빠름 · 혼잡하면 `gemini-2.5-flash` 로 자동 전환).
    바꾸려면 `NEXT_PUBLIC_GEMINI_MODEL` 에 모델 ID(예: `gemini-3.8-flash`)를 넣습니다.
 
 ### 로컬 개발에서 App Check 디버그 토큰

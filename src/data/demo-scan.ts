@@ -8,6 +8,8 @@ import styleNow from "@/assets/demo/pufftech/style-now.jpg";
 import styleThen from "@/assets/demo/pufftech/style-then.jpg";
 import detailModel from "@/assets/demo/pufftech/detail-model.jpg";
 import detailColors from "@/assets/demo/pufftech/detail-colors.jpg";
+import cutout from "@/assets/demo/pufftech/cutout.webp";
+import detailStudio from "@/assets/demo/pufftech/detail-studio.jpg";
 
 /**
  * 시연용 자료 (프로토타입).
@@ -36,8 +38,10 @@ export interface CurationMedia {
   styleNow: CurationImage;
   /** THEN · 당시의 스타일 */
   styleThen: CurationImage;
-  /** 아카이브 스토리 옆 제품 상세 사진 2장 */
-  details: [CurationImage, CurationImage];
+  /** 아카이브 스토리 옆 제품 상세 사진 — 2장씩 짝지어 (큰 컷 + 어긋난 작은 컷) 놓는다 */
+  details: [CurationImage, CurationImage, ...CurationImage[]];
+  /** 인증서 앞면 제품 사진 — 배경을 지운 상품 사진 */
+  cutout?: CurationImage;
 }
 
 const SOURCE = "출처: UNIQLO 공식 이미지 (프로토타입 시연용)";
@@ -49,7 +53,9 @@ const MEDIA: Record<string, CurationMedia> = {
     details: [
       { src: detailModel.src, alt: "노칼라 경량 패딩 재킷 착용 컷", source: SOURCE },
       { src: detailColors.src, alt: "노칼라 경량 패딩 재킷 색상 구성", source: SOURCE },
+      { src: detailStudio.src, alt: "아이보리 경량 패딩 재킷에 머플러를 두른 착용 컷", source: SOURCE },
     ],
+    cutout: { src: cutout.src, alt: "퍼프테크 노칼라 경량 패딩 재킷", source: SOURCE },
   },
 };
 

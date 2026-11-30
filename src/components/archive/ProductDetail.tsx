@@ -13,7 +13,7 @@ import { ScanProgress } from "@/components/scan/ScanSidebar";
 import { VerificationBadge } from "@/components/verification/VerificationBadge";
 import { DemoTag } from "@/components/ui/primitives";
 import { CATEGORY_LABEL, priceRange, seasonLabel, won } from "@/lib/format";
-import { VERIFICATION_STATUS, toCertificate } from "@/lib/verification";
+import { VERIFICATION_STATUS, scanVerification, toCertificate } from "@/lib/verification";
 import type { CurationImage, CurationMedia } from "@/data/demo-scan";
 import type { CareGuide, GarmentView, Product } from "@/types";
 
@@ -39,8 +39,12 @@ export function ProductDetail({
   media?: CurationMedia | null;
 }) {
   const scan = variant === "scan";
-  const { market, story, verification } = product;
-  const certificate = toCertificate(product);
+  const { market, story } = product;
+  // 스캔 결과도 Figma 05 처럼 상단에 '검증 완료' + 인증서를 보여 준다
+  const verification = product.verification ?? (scan ? scanVerification(product) : null);
+  const issued = toCertificate({ ...product, verification });
+  // 인증서 앞면 — 상품 자료에 누끼 사진이 있으면 일러스트 대신 쓴다
+  const certificate = issued && media?.cutout ? { ...issued, photoUrl: media.cutout.src, photoCutout: true } : issued;
   const status = verification ? VERIFICATION_STATUS[verification.status] : null;
   const categoryLabel = CATEGORY_LABEL[product.category];
 
@@ -89,28 +93,24 @@ export function ProductDetail({
             <span className="text-brand">01</span> —Status
           </p>
           <h1 className="mt-3 text-[24px] font-bold tracking-[-0.03em] md:text-[28px]">
-            {scan ? "분석 완료 · 검증 요청 전" : status?.label ?? "인증 이력 없음"}
+            {status?.label ?? "인증 이력 없음"}
           </h1>
           <p className="mt-2 text-[14px] leading-relaxed text-sub">
-            {scan
-              ? "촬영한 사진으로 이 옷의 아카이브 정보를 정리했습니다. 정품 인증서는 RE:FOUND 검수를 마친 뒤 발급됩니다."
-              : verification?.status === "in_review" && verification.expectedAt
+            {verification?.status === "in_review" && verification.expectedAt
                 ? `${status?.desc} 예상 완료일 ${verification.expectedAt}`
                 : verification?.status === "needs_review" && verification.note
                   ? verification.note
                   : status?.desc ?? "아직 검증을 요청하지 않은 아카이브입니다. 스캔하고 검증을 요청할 수 있습니다."}
           </p>
-          {!scan && (
-            <div className="mt-8 md:mt-14">
-              {certificate ? (
-                <CertificateLauncher certificate={certificate} />
-              ) : (
-                <Link href="/scan" className="inline-flex h-11 items-center gap-1 text-[13px] font-bold text-brand">
-                  스캔하고 검증 요청하기 <ChevronRight size={14} />
-                </Link>
-              )}
-            </div>
-          )}
+          <div className="mt-8 md:mt-14">
+            {certificate ? (
+              <CertificateLauncher certificate={certificate} />
+            ) : (
+              <Link href="/scan" className="inline-flex h-11 items-center gap-1 text-[13px] font-bold text-brand">
+                스캔하고 검증 요청하기 <ChevronRight size={14} />
+              </Link>
+            )}
+          </div>
         </section>
 
         {/* 제품 요약 */}
@@ -282,16 +282,48 @@ export function ProductDetail({
 
           <div className={showStoryImages ? "mt-10 grid gap-10 md:mt-16 md:grid-cols-[1fr_1.1fr] md:gap-16" : "mt-10 max-w-[760px] md:mt-16"}>
             {media ? (
-              /* 잡지 화보처럼 — 큰 착용 컷 + 어긋나게 놓인 두 번째 컷 */
-              <figure className="md:sticky md:top-24 md:self-start">
-                <div className="-mx-5 aspect-[4/5] overflow-hidden bg-paper md:mx-0">{mediaImage(media.details[0])}</div>
-                <div className="ml-auto mt-3 aspect-[4/5] w-[62%] overflow-hidden bg-paper md:-mt-24 md:w-[48%] md:border-[6px] md:border-ivory">
-                  {mediaImage(media.details[1])}
+              /* 잡지 화보처럼 — 2장씩 짝지어 큰 착용 컷 + 어긋나게 놓인 작은 컷, 짝마다 좌우를 바꾼다.
+                 사진이 2장뿐이면 본문 옆에 고정한다.
+                 더 많으면(데스크톱) 사진 열 높이를 본문 높이에 묶는다 — 사진 아랫선 = 05 마지막 줄. 마지막 큰 컷이 남은 높이를 채운다 */
+              media.details.length > 2 ? (
+                <div className="relative">
+                  <figure className="flex flex-col gap-10 md:absolute md:inset-0 md:gap-16">
+                    {/* 큰 컷(짝수 번째)이 본문 높이를 똑같이 나눠 갖고, 작은 컷(홀수 번째)은 두 큰 컷의 경계에 걸쳐 놓는다 */}
+                    {media.details.flatMap((big, i) => {
+                      if (i % 2 === 1) return [];
+                      const small = media.details[i + 1];
+                      const flip = (i / 2) % 2 === 1;
+                      return [
+                        <div key={big.src} className="relative md:flex md:min-h-0 md:flex-1 md:flex-col">
+                          <div className={`-mx-5 aspect-[4/5] overflow-hidden bg-paper md:mx-0 md:aspect-auto md:min-h-0 md:flex-1 ${flip ? "md:ml-[14%]" : "md:mr-[14%]"}`}>
+                            {mediaImage(big)}
+                          </div>
+                          {small && (
+                            <div
+                              className={`mt-3 aspect-[4/5] w-[62%] overflow-hidden bg-paper md:absolute md:bottom-0 md:z-10 md:mt-0 md:w-[40%] md:translate-y-[22%] md:border-[6px] md:border-ivory ${flip ? "mr-auto md:left-0" : "ml-auto md:right-0"}`}
+                            >
+                              {mediaImage(small)}
+                            </div>
+                          )}
+                        </div>,
+                      ];
+                    })}
+                  </figure>
+                  <p className="mt-3 text-[11px] leading-relaxed text-faint md:absolute md:left-0 md:top-full">
+                    {product.name} · {seasonLabel(product.season)} · {media.details[0].source.replace("출처: ", "")}
+                  </p>
                 </div>
-                <figcaption className="mt-3 text-[11px] leading-relaxed text-faint">
-                  {product.name} · {seasonLabel(product.season)} · {media.details[0].source.replace("출처: ", "")}
-                </figcaption>
-              </figure>
+              ) : (
+                <figure className="md:sticky md:top-24 md:self-start">
+                  <div className="-mx-5 aspect-[4/5] overflow-hidden bg-paper md:mx-0">{mediaImage(media.details[0])}</div>
+                  <div className="ml-auto mt-3 aspect-[4/5] w-[62%] overflow-hidden bg-paper md:-mt-24 md:w-[48%] md:border-[6px] md:border-ivory">
+                    {mediaImage(media.details[1])}
+                  </div>
+                  <figcaption className="mt-3 text-[11px] leading-relaxed text-faint">
+                    {product.name} · {seasonLabel(product.season)} · {media.details[0].source.replace("출처: ", "")}
+                  </figcaption>
+                </figure>
+              )
             ) : (
               showStoryImages && (
                 <div className="md:sticky md:top-24 md:self-start">
