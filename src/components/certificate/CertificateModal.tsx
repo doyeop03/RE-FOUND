@@ -110,7 +110,6 @@ function CertificateDialog({ certificate, onClose }: { certificate: CertificateD
       >
         <p className="text-[14px] font-semibold text-white/85 md:text-[17px]">
           RE:FOUND CERTIFICATE
-          {certificate.isDemo && <span className="ml-2">/&nbsp; DEMO</span>}
         </p>
         <button
           type="button"

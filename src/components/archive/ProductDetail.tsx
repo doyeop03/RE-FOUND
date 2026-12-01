@@ -146,7 +146,6 @@ export function ProductDetail({
                   <VerificationBadge status={verification.status} branded className="!h-6" />
                 </a>
               )}
-              <DemoTag className="!h-6">{scan ? "PROTOTYPE · 공식 인증 아님" : "DEMO DATA · 공식 인증 아님"}</DemoTag>
             </div>
 
             <h2 className="mt-5 text-[36px] font-bold leading-[1.1] tracking-[-0.035em] text-brand md:text-[56px]">{product.name}</h2>
@@ -183,11 +182,6 @@ export function ProductDetail({
             <div className="mx-auto mt-4 max-w-[420px]">
               <RadarChart evaluation={product.evaluation} />
             </div>
-            <p className="mt-2 text-[12px] leading-relaxed text-faint">
-              {scan
-                ? "프로토타입에서는 유니클로 상품 DB 대신 AI가 사진을 분석해 작성했습니다. 유니클로 공식 인증 정보가 아닙니다."
-                : "프로토타입 시연용 가상 데이터입니다. 유니클로 공식 인증 정보가 아닙니다."}
-            </p>
 
             {/* 디자인에 없는 데스크톱 버튼은 숨기고, 모바일 하단 고정 바(옷장 저장 · 찜 · 공유)만 남긴다 */}
             <PrimaryActions product={product} desktop={false} />

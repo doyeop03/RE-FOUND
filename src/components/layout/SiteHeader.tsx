@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, MapPin, ScanLine, Search, Sparkles } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
-import { DemoTag, Logo } from "@/components/ui/primitives";
+import { Logo } from "@/components/ui/primitives";
 import { cx } from "@/lib/format";
 import { NAV_ITEMS, isActivePath } from "./nav";
 
@@ -48,7 +48,6 @@ export function SiteHeader() {
             <Link href="/" aria-label="RE:FOUND 홈" className="flex h-11 items-center">
               <Logo className="text-[22px] md:text-[24px]" />
             </Link>
-            <DemoTag />
           </div>
 
           <nav className="hidden items-center gap-1 md:flex" aria-label="주 메뉴">

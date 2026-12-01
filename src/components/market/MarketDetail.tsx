@@ -6,7 +6,7 @@ import { share } from "@/components/archive/DetailActions";
 import { Gallery, type GalleryPhoto } from "@/components/archive/Gallery";
 import { CareGuideSection, StyleThroughTime } from "@/components/archive/StyleSections";
 import { LikeButton } from "@/components/product/LikeButton";
-import { DemoTag, buttonLinkClass } from "@/components/ui/primitives";
+import { buttonLinkClass } from "@/components/ui/primitives";
 import { VerificationBadge } from "@/components/verification/VerificationBadge";
 import { CATEGORY_LABEL, cx, josa, seasonLabel, won } from "@/lib/format";
 import { findListing } from "@/lib/listing";
@@ -95,7 +95,6 @@ export function MarketDetail({
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex h-6 items-center bg-ink px-2 text-[11px] font-bold tracking-wide text-white">{product.collection}</span>
             {product.verification && <VerificationBadge status={product.verification.status} branded className="!h-6" />}
-            <DemoTag className="!h-6">{scanned ? "PROTOTYPE · 공식 인증 아님" : "DEMO DATA · 공식 인증 아님"}</DemoTag>
           </div>
 
           <h1 className="mt-8 text-[32px] font-bold leading-[1.15] tracking-[-0.035em] text-brand md:mt-11 md:text-[40px]">{product.name}</h1>
@@ -141,7 +140,6 @@ export function MarketDetail({
               </div>
             ))}
           </dl>
-          <p className="mt-2 text-[12px] leading-relaxed text-faint">프로토타입 시연용 가상 데이터입니다. 유니클로 공식 인증 정보가 아닙니다.</p>
         </div>
       </div>
 

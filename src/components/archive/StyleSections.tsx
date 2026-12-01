@@ -57,7 +57,6 @@ export function StyleThroughTime({
             )}
             <h3 className="mt-5 text-[20px] font-bold tracking-[-0.02em] md:text-[22px]">{c.title}</h3>
             <p className="mt-3 text-[14px] leading-relaxed text-sub md:text-[15px]">{c.body}</p>
-            <p className="mt-3 text-[11px] text-faint">{c.image?.source ?? c.source}</p>
           </div>
         ))}
       </div>

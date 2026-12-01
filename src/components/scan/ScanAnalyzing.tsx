@@ -59,7 +59,6 @@ export function ScanAnalyzing({ photoUrl, progress, error, onCancel }: Props) {
         {(["left-3 top-3 border-l-2 border-t-2", "right-3 top-3 border-r-2 border-t-2", "bottom-3 left-3 border-b-2 border-l-2", "bottom-3 right-3 border-b-2 border-r-2"] as const).map((c) => (
           <span key={c} aria-hidden className={cx("absolute size-6 border-white", c)} />
         ))}
-        <span className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-ink px-2 py-1 text-[12px] font-bold text-white">DEMO SCAN</span>
       </div>
 
       <div className="flex min-w-0 flex-col">

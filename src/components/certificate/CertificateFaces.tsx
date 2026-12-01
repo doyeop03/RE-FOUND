@@ -89,11 +89,6 @@ export function CertificateFront({ certificate: c }: { certificate: CertificateD
       {/* 상단 */}
       <div className="relative flex items-center justify-between">
         <Wordmark invert className="text-[1.9em]" />
-        {c.isDemo && (
-          <span className="border border-white/50 px-[0.5em] py-[0.15em] text-[0.75em] font-bold tracking-[0.2em] text-white/85">
-            DEMO
-          </span>
-        )}
       </div>
       <div className="relative mt-[1.9em] h-[0.1em] bg-white/20" />
 
@@ -176,11 +171,6 @@ export function CertificateBack({
             <span className="mt-[0.3em] text-[0.95em]">공개 가능한 사진 없음</span>
           </span>
         )}
-        {c.isDemo && (
-          <span className="absolute left-[0.6em] top-[0.6em] border border-ink bg-white px-[0.4em] py-[0.15em] text-[0.7em] font-bold">
-            DEMO · 검증 예시
-          </span>
-        )}
       </div>
 
       {/* 제품명 */}
@@ -232,13 +222,7 @@ export function CertificateBack({
       {/* 하단 */}
       <div className="mt-[1.6em] flex items-end justify-between gap-[1em]">
         <p className="text-[0.7em] leading-snug text-faint">
-          {c.isDemo ? (
-            <>
-              데모 데이터 · 검증 예시
-              <br />
-              공식 정품 보증이 아닙니다.
-            </>
-          ) : c.level === "verified" ? (
+          {c.level === "verified" ? (
             "RE:FOUND Archive Certificate"
           ) : (
             <>
