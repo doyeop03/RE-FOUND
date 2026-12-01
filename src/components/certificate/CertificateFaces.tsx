@@ -112,11 +112,9 @@ export function CertificateFront({ certificate: c }: { certificate: CertificateD
         <p>No. {c.serial}</p>
       </div>
       <p className="relative mt-[1em] text-[0.7em] text-white/40">
-        {c.isDemo
-          ? "검증 예시 · 공식 정품 보증 아님"
-          : c.level === "verified"
-            ? "RE:FOUND Archive Certificate"
-            : `${LEVEL_TEXT[c.level].label} · 정품 인증 아님`}
+        {c.level === "verified"
+          ? "RE:FOUND Archive Certificate"
+          : `${LEVEL_TEXT[c.level].label} · 정품 인증 아님`}
       </p>
     </div>
   );

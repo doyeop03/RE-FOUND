@@ -46,7 +46,6 @@ export function CertificateLauncher({ certificate }: { certificate: CertificateD
             </p>
             <p className="mt-0.5 text-[12px] text-sub">
               {certificate.numberLabel} <b className="font-bold text-ink">{certificate.certNo}</b>
-              {certificate.isDemo && <span className="text-faint"> · 검증 예시</span>}
             </p>
           </div>
         </div>
