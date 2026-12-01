@@ -53,10 +53,28 @@ type GeminiBody = {
 
 /** Gemini API 키로 generativelanguage REST 를 직접 호출하고 응답 텍스트를 돌려준다 */
 async function generateDirect(schema: ObjectSchema, parts: (string | Part)[], timeout: number, signal?: AbortSignal, temperature = 0.1): Promise<string> {
+  // AbortSignal.any / AbortSignal.timeout 은 iOS 17.4 미만 · 구형 삼성 인터넷에 없어 TypeError 가 난다 → 직접 합친다
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(new DOMException("signal timed out", "TimeoutError")), timeout);
+  const onAbort = () => ctrl.abort(signal?.reason);
+  if (signal?.aborted) onAbort();
+  else signal?.addEventListener("abort", onAbort, { once: true });
+  try {
+    return await generateDirectInner(schema, parts, temperature, ctrl.signal);
+  } catch (err) {
+    // 타임아웃으로 끊긴 경우 AbortError 대신 timeout 으로 분류되도록
+    if (ctrl.signal.aborted && !signal?.aborted) throw new ScanError("timeout", ERROR_MESSAGE.timeout, String(err));
+    throw err;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", onAbort);
+  }
+}
+
+async function generateDirectInner(schema: ObjectSchema, parts: (string | Part)[], temperature: number, fetchSignal: AbortSignal): Promise<string> {
   const restParts = parts.map((p) =>
     typeof p === "string" ? { text: p } : { inlineData: (p as { inlineData: { mimeType: string; data: string } }).inlineData },
   );
-  const timeoutSignal = AbortSignal.timeout(timeout);
   const requestBody = JSON.stringify({
     contents: [{ role: "user", parts: restParts }],
     generationConfig: { responseMimeType: "application/json", responseSchema: toRestSchema(JSON.parse(JSON.stringify(schema))), temperature },
@@ -70,7 +88,7 @@ async function generateDirect(schema: ObjectSchema, parts: (string | Part)[], ti
     fetch(`${base}/models/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
       headers,
-      signal: signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal,
+      signal: fetchSignal,
       body: requestBody,
     });
   const busy = (status: number) => status === 503 || status === 429 || status === 500;

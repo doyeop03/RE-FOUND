@@ -302,7 +302,8 @@ export function ScanFlow() {
     }
   };
 
-  /** AI 오류 시 — 검토 없이 이 사진으로 진행 (단계에는 'AI 검토 없음'으로 남는다) */
+  /** AI 오류 시 — 검토 없이 이 사진으로 진행 (단계에는 'AI 검토 없음'으로 남는다) · 버튼은 현재 숨김, 기능만 유지 */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const continueWithoutReview = () => {
     const s = sessionRef.current;
     const p = pendingRef.current;
@@ -876,13 +877,14 @@ export function ScanFlow() {
                     <AlertTriangle size={16} /> AI 확인 실패
                   </p>
                   <p className="mt-1 text-[13px] leading-relaxed">{stepError.message}</p>
-                  <div className="mt-3 grid grid-cols-3 gap-2">
+                  {stepError.kind === "unknown" && stepError.detail && (
+                    <p className="mt-1 break-all text-[11px] leading-snug text-[#8a8a8a]">원인: {stepError.detail.slice(0, 200)}</p>
+                  )}
+                  <div className="mt-3 grid grid-cols-2 gap-2">
                     <button type="button" onClick={() => void confirmShot()} className="inline-flex h-11 items-center justify-center gap-1.5 bg-ink text-[13px] font-bold text-white">
                       <RotateCcw size={15} /> 다시 시도
                     </button>
-                    <button type="button" onClick={continueWithoutReview} className="h-11 border border-ink text-[13px] font-bold">
-                      AI 검토 없이 계속
-                    </button>
+                    {/* "AI 검토 없이 계속" 버튼은 숨김 — continueWithoutReview 기능은 유지 */}
                     <button type="button" onClick={rescan} className="h-11 border border-line text-[13px] font-bold">
                       다시 촬영
                     </button>
