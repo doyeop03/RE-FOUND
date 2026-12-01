@@ -2,6 +2,13 @@ name = "refound-gemini-proxy"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 
+# Worker 는 기본적으로 접속자와 가까운 Cloudflare 서버에서 실행된다.
+# 홍콩(HKG) 등 Gemini API 미지원 지역 서버를 거치면 Google 이
+# "User location is not supported for the API use" (400) 를 돌려주므로,
+# Gemini 지원 지역(미국)에서만 실행되도록 고정한다.
+[placement]
+region = "gcp:us-central1"
+
 # 비밀값은 여기 쓰지 않는다 → npx wrangler secret put GEMINI_API_KEY
 [vars]
 # 요청을 받을 사이트 주소 (쉼표로 구분, 끝 / 없이)
